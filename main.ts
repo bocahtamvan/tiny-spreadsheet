@@ -3,22 +3,22 @@ const e=process.env,I=e.MAKEFUN_INPUT_DIR??'/input',U=e.MAKEFUN_OUTPUT_DIR??'/ou
 const f=c=>({e:['#DIV/0!','#VALUE!','#REF!','#NAME?','#N/A','#NUM!','#CIRC!'][c]}),er=v=>v&&v.e;
 let m,GT,RS;
 const NT=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
-const N=v=>typeof v=='number'?v:v===null?0:er(v)?v:typeof v=='boolean'?+v:(m=NT.exec(v))===null?f(1):m[2]?+m[1]/100:+m[1];
-const nT=n=>String(Number(n.toPrecision(15)));
+const N=v=>typeof v=='number'?v:v===null?0:er(v)?v:typeof v=='boolean'?+v:(m=NT.exec(v))===null?f(1):+m[1]/(m[2]?100:1);
+const nT=n=>String(+n.toPrecision(15));
 const S=v=>typeof v=='string'?v:v===null?'':er(v)?v:typeof v=='boolean'?(v?'TRUE':'FALSE'):nT(v);
 const B=v=>er(v)?v:typeof v=='string'?(m=v.toUpperCase())==='TRUE'?true:m==='FALSE'?false:f(1):!!v;
 const R=v=>typeof v=='number'?0:typeof v=='string'?1:2;
 const z=y=>typeof y=='number'?0:typeof y=='string'?'':false;
-const D=(a,b)=>{if(a===null)a=z(b);if(b===null)b=z(a);const r=R(a),q=R(b);if(r!==q)return r-q;if(r===1)return(a=a.toLowerCase())<(b=b.toLowerCase())?-1:a>b?1:0;return a-b};
+const D=(a,b)=>{a=a??z(b);b=b??z(a);const r=R(a),q=R(b);if(r!==q)return r-q;if(r===1)return(a=a.toLowerCase())<(b=b.toLowerCase())?-1:a>b?1:0;return a-b};
 const fin=x=>isFinite(x)?x:f(5);
 const E=Date.UTC(1899,11,30);
-const TOK=/\s*(?:(\d+(?:\.\d+)?)|("[^"]*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
+const TOK=/\s*(?:(\d+\.?\d*)|("[^"]*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
 const P=src=>{
  const ts=[];let i=0;RS=[];
  TOK.lastIndex=0;
  while(TOK.lastIndex<src.length&&(m=TOK.exec(src)))ts.push(m);
  const op=v=>ts[i]?.[5]===v;
- const bin=(nx,ops)=>()=>{let a=nx();while(ts[i]&&ops.includes(ts[i][5]))a=[6,ts[i++][5],a,nx()];return a};
+ const bin=(nx,ops)=>()=>{let a=nx();while(ops.includes(ts[i]?.[5]))a=[6,ts[i++][5],a,nx()];return a};
  const prim=()=>{
   const t=ts[i++];
   if(t[1]||t[2])return[0,t[1]?+t[1]:t[2].slice(1,-1)];
@@ -163,7 +163,7 @@ const wb=text=>{
  const fmt=v=>er(v)?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):String(v);
  return ord.map(([ref,c,r])=>ref+'\t'+fmt(GT(c,r))+'\n').join('');
 };
-for(const id of readdirSync(I).sort()){
+for(const id of readdirSync(I)){
  mkdirSync(U+'/'+id,{recursive:true});
  writeFileSync(U+'/'+id+'/values.txt',wb(readFileSync(I+'/'+id+'/workbook.txt','utf8')));
 }
